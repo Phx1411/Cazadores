@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f172a">
+    <link rel="manifest" href="./manifest.json">
+    <title>Cazadores de Luz</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header-app {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .acciones-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: #1e293b;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #334155;
+        }
+        .card-registro {
+            max-width: 760px;
+            margin: 0 auto 20px auto;
+        }
+        .grid-inferior {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 20px;
+            align-items: start;
+        }
+        @media (max-width: 950px) {
+            .grid-inferior {
+                grid-template-columns: 1fr;
+            }
+        }
+        h1, h2 { margin-top: 0; color: #38bdf8; }
+        .titulo-centrado { text-align: center; }
+        .fila-controles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: flex-end;
+            margin-bottom: 14px;
+        }
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            font-weight: 600;
+        }
+        input, select, button {
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            font-size: 0.95rem;
+            color-scheme: dark;
+        }
+        input[type="number"] { width: 90px; }
+        button {
+            background: #0284c7;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            height: 41px;
+            padding: 0 18px;
+        }
+        button:hover { background: #0369a1; }
+        .btn-sec {
+            background: #334155;
+            height: 36px;
+            padding: 0 12px;
+            font-size: 0.85rem;
+        }
+        .btn-sec:hover { background: #475569; }
+        #btn-instalar-pwa {
+            display: none;
+            background: #16a34a;
+            height: 36px;
+            font-size: 0.88rem;
+        }
+        #btn-instalar-pwa:hover { background: #15803d; }
+        .btn-eliminar {
+            background: #dc2626;
+            height: 30px;
+            padding: 0 10px;
+            font-size: 0.8rem;
+            border-radius: 5px;
+        }
+        .btn-eliminar:hover { background: #b91c1c; }
+        .leyenda {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-top: -6px;
+            margin-bottom: 6px;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid #334155; font-size: 0.9rem; }
+        .badge-reg {
+            background: #0f172a;
+            border: 1px solid #334155;
+            padding: 2px 7px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            color: #94a3b8;
+        }
+        .badge-reg.activo {
+            border-color: #38bdf8;
+            color: #38bdf8;
+            font-weight: 600;
+        }
+        .barra-fondo { background: #334155; border-radius: 4px; height: 10px; width: 100%; }
+        .barra-valor { background: #ef4444; height: 10px; border-radius: 4px; }
+
+        /* Cadena de Markov & Supervivencia */
+        canvas {
+            width: 100%;
+            height: 230px;
+            background: #0f172a;
+            border-radius: 8px;
+            border: 1px solid #334155;
+            margin-bottom: 16px;
+            display: block;
+        }
+        .resumen-markov {
+            line-height: 1.6;
+            font-size: 0.96rem;
+            color: #e2e8f0;
+        }
+        .lista-horas-criticas {
+            list-style: none;
+            padding: 0;
+            margin: 12px 0;
+        }
+        .lista-horas-criticas li {
+            padding: 8px 10px;
+            background: #0f172a;
+            border-left: 3px solid #38bdf8;
+            border-radius: 4px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        .alerta-rango {
+            margin-top: 14px;
+            padding: 12px;
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            border-radius: 6px;
+            color: #fca5a5;
+            font-weight: 600;
+        }
+        .panel-supervivencia {
+            margin-top: 16px;
+            padding: 14px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+        }
+        .panel-supervivencia h3 {
+            margin: 0 0 8px 0;
+            font-size: 0.98rem;
+            color: #38bdf8;
+        }
+        .panel-supervivencia.activo {
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+        }
+        .panel-supervivencia.activo h3 {
+            color: #fbbf24;
+        }
+        .metricas-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .metrica-box {
+            background: #1e293b;
+            padding: 8px;
+            border-radius: 6px;
+            text-align: center;
+        }
+        .metrica-val {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: #f8fafc;
+            display: block;
+        }
+        .metrica-lbl {
+            font-size: 0.74rem;
+            color: #94a3b8;
+        }
+
+        /* Calendario Accionable */
+        .cal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+        .cal-nav {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .cal-nav button {
+            height: 34px;
+            padding: 0 12px;
+            background: #334155;
+        }
+        .cal-nav button:hover { background: #475569; }
+        .cal-mes-titulo {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #f8fafc;
+            min-width: 170px;
+            text-align: center;
+            text-transform: capitalize;
+        }
+        .cal-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        .cal-dia-semana {
+            text-align: center;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #94a3b8;
+            padding-bottom: 6px;
+        }
+        .cal-celda {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            min-height: 76px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: border-color 0.15s, transform 0.1s;
+        }
+        .cal-celda:hover {
+            border-color: #38bdf8;
+            transform: translateY(-1px);
+        }
+        .cal-celda.vacia {
+            background: transparent;
+            border: none;
+            cursor: default;
+            pointer-events: none;
+        }
+        .cal-celda.seleccionada {
+            border: 2px solid #38bdf8;
+            background: #172554;
+        }
+        .cal-num-dia {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+        .cal-horas-rojas {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ef4444;
+            text-align: right;
+        }
+        .cal-horas-sub {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #f87171;
+            display: block;
+        }
+        .cal-sin-cortes {
+            font-size: 0.75rem;
+            color: #475569;
+            text-align: right;
+        }
+        .cal-detalle-panel {
+            margin-top: 16px;
+            padding: 16px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+        }
+        .cal-detalle-panel h3 {
+            margin: 0 0 12px 0;
+            font-size: 1.05rem;
+            color: #38bdf8;
+        }
+        .form-inline-dia {
+            margin-top: 16px;
+            padding-top: 14px;
+            border-top: 1px solid #1e293b;
+        }
+        .form-inline-dia h4 {
+            margin: 0 0 10px 0;
+            font-size: 0.9rem;
+            color: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div class="header-app">
+        <h1 style="margin: 0;">Cazadores de Luz</h1>
+        <div class="acciones-header">
+            <button class="btn-sec" onclick="exportarJSON()">⬇️ Exportar</button>
+            <button class="btn-sec" onclick="document.getElementById('input-importar').click()">⬆️ Importar</button>
+            <input type="file" id="input-importar" accept=".json" style="display:none" onchange="importarJSON(event)">
+            <button id="btn-instalar-pwa" onclick="instalarPWA()">📲 Instalar App</button>
+        </div>
+    </div>
+
+    <div class="card card-registro">
+        <h2 class="titulo-centrado">Registrar Corte</h2>
+
+        <div class="fila-controles">
+            <div class="campo">
+                <label for="anio">Año</label>
+                <input type="number" id="anio" min="2020" max="2035" onchange="sincronizarAnio()">
+            </div>
+            <div class="campo">
+                <label for="fecha">Fecha (Mes / Día)</label>
+                <input type="date" id="fecha" onchange="sincronizarDesdeCalendario()">
+            </div>
+        </div>
+
+        <div class="fila-controles">
+            <div class="campo">
+                <label for="hora-inicio">Hora Inicio</label>
+                <input type="time" id="hora-inicio" required>
+            </div>
+            <div class="campo">
+                <label for="hora-fin">Hora Fin (opcional)</label>
+                <input type="time" id="hora-fin">
+            </div>
+            <div class="campo">
+                <label for="tipo">Tipo de falla</label>
+                <select id="tipo">
+                    <option value="total">Corte Total</option>
+                    <option value="fase_caida">Fase Caída</option>
+                </select>
+            </div>
+            <button onclick="guardarCorte()">Guardar</button>
+        </div>
+
+        <p class="leyenda">
+            💡 Funciona 100% offline en tu dispositivo. Si sigue sin luz, deja Hora Fin vacío. Usa Exportar/Importar para pasar tus datos entre teléfono y PC.
+        </p>
+    </div>
+
+    <!-- Sección intermedia: Tabla 24h + Gráfica Markov & Supervivencia -->
+    <div class="grid-inferior">
+        <div class="card">
+            <h2>Proyección Próximas 24 Horas</h2>
+            <p id="estado-info">Calculando en dispositivo...</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Horizonte</th>
+                        <th>Hora</th>
+                        <th>Franja</th>
+                        <th>Datos</th>
+                        <th>Prob. Sin Luz</th>
+                        <th>Riesgo Visual</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla-horas"></tbody>
+            </table>
+        </div>
+
+        <div class="card">
+            <h2 class="titulo-centrado">Cadena de Markov</h2>
+            <canvas id="grafica-markov" width="500" height="230"></canvas>
+            
+            <div id="texto-markov" class="resumen-markov">
+                Esperando registros para calcular las horas críticas...
+            </div>
+
+            <div id="panel-supervivencia" class="panel-supervivencia">
+                <h3>Análisis de Supervivencia (Duración)</h3>
+                <p style="margin:0; font-size:0.88rem; color:#94a3b8;">Calculando estadísticas de duración...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección inferior: Calendario Accionable -->
+    <div class="card">
+        <div class="cal-header">
+            <h2 style="margin: 0;">Historial Mensual — Horas Sin Luz</h2>
+            <div class="cal-nav">
+                <button onclick="cambiarMes(-1)">◀ Anterior</button>
+                <span id="cal-titulo-mes" class="cal-mes-titulo">Diciembre 2026</span>
+                <button onclick="cambiarMes(1)">Siguiente ▶</button>
+            </div>
+        </div>
+
+        <div class="cal-grid">
+            <div class="cal-dia-semana">Lun</div>
+            <div class="cal-dia-semana">Mar</div>
+            <div class="cal-dia-semana">Mié</div>
+            <div class="cal-dia-semana">Jue</div>
+            <div class="cal-dia-semana">Vie</div>
+            <div class="cal-dia-semana">Sáb</div>
+            <div class="cal-dia-semana">Dom</div>
+        </div>
+        <div id="cal-dias-grid" class="cal-grid"></div>
+
+        <div id="cal-detalle" class="cal-detalle-panel">
+            <h3>Detalle del día</h3>
+            <p style="margin: 0; color: #94a3b8; font-size: 0.9rem;">Haz clic en cualquier día del calendario para inspeccionar, añadir o eliminar registros de esa fecha.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- PWA SERVICE WORKER & INSTALACIÓN ---
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+
+        let eventoInstalacionPWA = null;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            eventoInstalacionPWA = e;
+            document.getElementById('btn-instalar-pwa').style.display = 'inline-block';
+        });
+
+        async function instalarPWA() {
+            if (!eventoInstalacionPWA) return;
+            eventoInstalacionPWA.prompt();
+            await eventoInstalacionPWA.userChoice;
+            eventoInstalacionPWA = null;
+            document.getElementById('btn-instalar-pwa').style.display = 'none';
+        }
+
+        // --- ALMACENAMIENTO OFFLINE (LOCALSTORAGE) ---
+        const STORAGE_KEY = 'cazadores_luz_registros_v1';
+
+        function leerRegistros() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+            } catch {
+                return [];
+            }
+        }
+
+        function guardarRegistros(lista) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+        }
+
+        function generarId() {
+            if (crypto && crypto.randomUUID) return crypto.randomUUID();
+            return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9);
+        }
+
+        // --- EXPORTAR / IMPORTAR JSON ---
+        function exportarJSON() {
+            const datos = localStorage.getItem(STORAGE_KEY) || '[]';
+            const blob = new Blob([datos], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `cazadores_luz_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importarJSON(event) {
+            const archivo = event.target.files[0];
+            if (!archivo) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const importados = JSON.parse(e.target.result);
+                    if (!Array.isArray(importados)) throw new Error();
+                    guardarRegistros(importados);
+                    recalcularYRenderizarTodo();
+                    alert(`Se importaron ${importados.length} registros correctamente.`);
+                } catch {
+                    alert("Archivo JSON inválido.");
+                }
+            };
+            reader.readAsText(archivo);
+            event.target.value = '';
+        }
+
+        // --- MOTOR MATEMÁTICO LOCAL (MARKOV + SUPERVIVENCIA + CALENDARIO) ---
+        function obtenerFranja(hora) {
+            if (hora >= 0 && hora < 6) return 'madrugada';
+            if (hora >= 6 && hora < 12) return 'manana';
+            if (hora >= 12 && hora < 18) return 'tarde';
+            return 'noche';
+        }
+
+        function parseFechaLocal(str) {
+            const [f, h] = str.split(' ');
+            const [y, m, d] = f.split('-').map(Number);
+            const [hh, mm] = h.split(':').map(Number);
+            return new Date(y, m - 1, d, hh, mm, 0, 0);
+        }
+
+        function formatearFechaHora(dt) {
+            const y = dt.getFullYear();
+            const m = String(dt.getMonth() + 1).padStart(2, '0');
+            const d = String(dt.getDate()).padStart(2, '0');
+            const hh = String(dt.getHours()).padStart(2, '0');
+            const mm = String(dt.getMinutes()).padStart(2, '0');
+            return `${y}-${m}-${d} ${hh}:${mm}`;
+        }
+
+        function percentil(arrOrdenado, p) {
+            if (!arrOrdenado.length) return 0;
+            const idx = (arrOrdenado.length - 1) * p;
+            const b = Math.floor(idx), a = Math.ceil(idx);
+            if (b === a) return arrOrdenado[b];
+            return arrOrdenado[b] * (a - idx) + arrOrdenado[a] * (idx - b);
+        }
+
+        function ejecutarMotorLocal() {
+            const ahora = new Date();
+            const activos = leerRegistros()
+                .filter(r => !r.eliminado)
+                .sort((a, b) => a.inicio.localeCompare(b.inicio));
+
+            if (!activos.length) {
+                return { proyeccion: [], calendario: {}, supervivencia: null };
+            }
+
+            const cortes = [];
+            const minutosPorHora = Array.from({ length: 24 }, () => []);
+            const calendario = {};
+
+            activos.forEach(reg => {
+                const ini = parseFechaLocal(reg.inicio);
+                const fin = reg.fin ? parseFechaLocal(reg.fin) : ahora;
+                cortes.push({ ini, fin, enCurso: !reg.fin, reg });
+                minutosPorHora[ini.getHours()].push(ini.getMinutes());
+
+                if (fin > ini) {
+                    let cursor = new Date(ini.getTime());
+                    while (cursor < fin) {
+                        const finDia = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1, 0, 0, 0);
+                        const tramoFin = fin < finDia ? fin : finDia;
+                        const horasTramo = (tramoFin - cursor) / 3600000;
+                        const clave = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}-${String(cursor.getDate()).padStart(2, '0')}`;
+
+                        if (!calendario[clave]) calendario[clave] = { horas_sin_luz: 0, cortes: [] };
+                        calendario[clave].horas_sin_luz = Number((calendario[clave].horas_sin_luz + horasTramo).toFixed(2));
+                        calendario[clave].cortes.push({
+                            id: reg.id || reg.uuid,
+                            inicio: reg.inicio,
+                            fin: reg.fin || 'En curso',
+                            duracion_h: Number(horasTramo.toFixed(2)),
+                            tipo_falla: reg.tipo_falla
+                        });
+                        cursor = tramoFin;
+                    }
+                }
+            });
+
+            const cursorHora = new Date(cortes[0].ini.getFullYear(), cortes[0].ini.getMonth(), cortes[0].ini.getDate(), cortes[0].ini.getHours());
+            const ahoraHora = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), ahora.getHours());
+            const estados = [];
+
+            while (cursorHora <= ahoraHora) {
+                const t = cursorHora.getTime();
+                const sinLuz = cortes.some(c => c.ini.getTime() <= t && t < c.fin.getTime());
+                estados.push({ franja: obtenerFranja(cursorHora.getHours()), estado: sinLuz ? 1 : 0 });
+                cursorHora.setHours(cursorHora.getHours() + 1);
+            }
+
+            const conteos = {
+                madrugada: [[0, 0], [0, 0]],
+                manana: [[0, 0], [0, 0]],
+                tarde: [[0, 0], [0, 0]],
+                noche: [[0, 0], [0, 0]]
+            };
+
+            for (let i = 0; i < estados.length - 1; i++) {
+                conteos[estados[i].franja][estados[i].estado][estados[i + 1].estado] += 1;
+            }
+
+            const matrices = {};
+            for (const f of Object.keys(conteos)) {
+                const c = conteos[f];
+                const tot0 = c[0][0] + c[0][1];
+                const tot1 = c[1][0] + c[1][1];
+                matrices[f] = [
+                    [tot0 > 0 ? c[0][0] / tot0 : 1, tot0 > 0 ? c[0][1] / tot0 : 0],
+                    [tot1 > 0 ? c[1][0] / tot1 : 0, tot1 > 0 ? c[1][1] / tot1 : 1]
+                ];
+            }
+
+            const estadoActualNum = estados[estados.length - 1].estado;
+            let probLuz = estadoActualNum === 0 ? 1 : 0;
+            let probSinLuz = estadoActualNum === 1 ? 1 : 0;
+            const proyeccion = [];
+
+            for (let paso = 1; paso <= 24; paso++) {
+                const hf = new Date(ahora.getTime() + paso * 3600000);
+                const franja = obtenerFranja(hf.getHours());
+                const P = matrices[franja];
+
+                const nLuz = probLuz * P[0][0] + probSinLuz * P[1][0];
+                const nSin = probLuz * P[0][1] + probSinLuz * P[1][1];
+                probLuz = nLuz;
+                probSinLuz = nSin;
+
+                const mins = minutosPorHora[hf.getHours()];
+                let ventana = 'sin datos de minuto exacto aún';
+                if (mins.length > 0) {
+                    const freq = {};
+                    mins.forEach(m => { const b = Math.floor(m / 10) * 10; freq[b] = (freq[b] || 0) + 1; });
+                    const topB = Number(Object.keys(freq).sort((a, b) => freq[b] - freq[a])[0]);
+                    ventana = `${String(topB).padStart(2, '0')}–${String(topB + 9).padStart(2, '0')} min`;
+                }
+
+                proyeccion.push({
+                    paso: `+${String(paso).padStart(2, '0')}h`,
+                    hora: `${String(hf.getHours()).padStart(2, '0')}:00`,
+                    orden: paso,
+                    franja,
+                    prob_sin_luz: Number((probSinLuz * 100).toFixed(2)),
+                    ventana_min: ventana,
+                    registros_hora: mins.length
+                });
+            }
+
+            const completados = cortes.filter(c => !c.enCurso && c.fin > c.ini);
+            const duraciones = completados.map(c => (c.fin - c.ini) / 3600000).sort((a, b) => a - b);
+            const sup = {
+                corte_activo: false,
+                total_completados: completados.length,
+                mediana_h: Number(percentil(duraciones, 0.5).toFixed(2)),
+                p75_h: Number(percentil(duraciones, 0.75).toFixed(2)),
+                media_h: duraciones.length ? Number((duraciones.reduce((a, b) => a + b, 0) / duraciones.length).toFixed(2)) : 0
+            };
+
+            const enCursoList = cortes.filter(c => c.enCurso);
+            if (enCursoList.length > 0) {
+                const act = enCursoList[enCursoList.length - 1];
+                const transcurrido = Math.max(0, (ahora - act.ini) / 3600000);
+                const sobrevivientes = duraciones.filter(d => d > transcurrido);
+                const remMed = sobrevivientes.length ? Math.max(0, percentil(sobrevivientes, 0.5) - transcurrido) : 0.5;
+                const remP75 = sobrevivientes.length ? Math.max(0, percentil(sobrevivientes, 0.75) - transcurrido) : 1.5;
+                const retDt = new Date(ahora.getTime() + remMed * 3600000);
+
+                sup.corte_activo = true;
+                sup.inicio_activo = act.reg.inicio;
+                sup.franja_inicio = obtenerFranja(act.ini.getHours());
+                sup.transcurrido_h = Number(transcurrido.toFixed(2));
+                sup.restante_mediana_h = Number(remMed.toFixed(2));
+                sup.restante_p75_h = Number(remP75.toFixed(2));
+                sup.hora_estimada_retorno = `${String(retDt.getHours()).padStart(2, '0')}:${String(retDt.getMinutes()).padStart(2, '0')}`;
+            }
+
+            return {
+                hora_sistema: formatearFechaHora(ahora),
+                estado_actual: sup.corte_activo ? 'SIN LUZ' : (estadoActualNum === 0 ? 'CON LUZ' : 'SIN LUZ'),
+                proyeccion,
+                calendario,
+                supervivencia: sup
+            };
+        }
+
+        // --- INTERFAZ Y RENDERIZADO ---
+        let datosCalendario = {};
+        let fechaVistaCal = new Date();
+        let diaSeleccionadoStr = null;
+
+        function inicializarFechasSistema() {
+            const hoy = new Date();
+            const anio = hoy.getFullYear();
+            const mes = String(hoy.getMonth() + 1).padStart(2, '0');
+            const dia = String(hoy.getDate()).padStart(2, '0');
+            document.getElementById('anio').value = anio;
+            document.getElementById('fecha').value = `${anio}-${mes}-${dia}`;
+        }
+
+        function sincronizarAnio() {
+            const anio = document.getElementById('anio').value;
+            const fechaActual = document.getElementById('fecha').value;
+            if (anio.length === 4 && fechaActual) {
+                const partes = fechaActual.split('-');
+                document.getElementById('fecha').value = `${anio}-${partes[1]}-${partes[2]}`;
+            }
+        }
+
+        function sincronizarDesdeCalendario() {
+            const fechaVal = document.getElementById('fecha').value;
+            if (fechaVal) document.getElementById('anio').value = fechaVal.split('-')[0];
+        }
+
+        function dibujarGraficaMarkov(proyeccion) {
+            const canvas = document.getElementById('grafica-markov');
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width, h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            const padIzq = 42, padDer = 18, padTop = 20, padBot = 30;
+            const anchoUtil = w - padIzq - padDer, altoUtil = h - padTop - padBot;
+            const maxVal = Math.max(10, ...proyeccion.map(p => p.prob_sin_luz));
+
+            ctx.strokeStyle = '#334155';
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '11px system-ui, sans-serif';
+            ctx.lineWidth = 1;
+
+            for (let i = 0; i <= 4; i++) {
+                const y = padTop + altoUtil - (i / 4) * altoUtil;
+                ctx.beginPath(); ctx.moveTo(padIzq, y); ctx.lineTo(w - padDer, y); ctx.stroke();
+                ctx.fillText(((i / 4) * maxVal).toFixed(0) + '%', 6, y + 4);
+            }
+
+            const puntos = proyeccion.map((fila, idx) => ({
+                x: padIzq + (idx / (proyeccion.length - 1)) * anchoUtil,
+                y: padTop + altoUtil - (fila.prob_sin_luz / maxVal) * altoUtil,
+                hora: fila.hora
+            }));
+
+            const gradiente = ctx.createLinearGradient(0, padTop, 0, padTop + altoUtil);
+            gradiente.addColorStop(0, 'rgba(2, 132, 199, 0.55)');
+            gradiente.addColorStop(1, 'rgba(2, 132, 199, 0.02)');
+
+            ctx.beginPath();
+            ctx.moveTo(puntos[0].x, padTop + altoUtil);
+            puntos.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.lineTo(puntos[puntos.length - 1].x, padTop + altoUtil);
+            ctx.closePath();
+            ctx.fillStyle = gradiente;
+            ctx.fill();
+
+            ctx.beginPath();
+            puntos.forEach((p, idx) => idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            puntos.forEach((p, idx) => {
+                ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fillStyle = '#38bdf8'; ctx.fill();
+                if (idx % 4 === 0 || idx === puntos.length - 1) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.fillText(p.hora, p.x - 14, h - 10);
+                }
+            });
+        }
+
+        function actualizarAnalisisMarkov(proyeccion) {
+            const contenedor = document.getElementById('texto-markov');
+            const ordenadas = [...proyeccion].sort((a, b) => b.prob_sin_luz - a.prob_sin_luz);
+            const top3 = ordenadas.slice(0, 3);
+            const cronologico = [...top3].sort((a, b) => a.orden - b.orden);
+            const minProb = Math.min(...top3.map(t => t.prob_sin_luz));
+            const maxProb = Math.max(...top3.map(t => t.prob_sin_luz));
+
+            const itemsHtml = top3.map((item, idx) => {
+                const txtReg = item.registros_hora === 1 ? '1 registro' : `${item.registros_hora} registros`;
+                return `
+                    <li>
+                        #${idx + 1} <strong>${item.hora}</strong> — <strong>${item.prob_sin_luz}%</strong>
+                        <span style="color:#38bdf8; font-size:0.85rem;">(dado los datos proporcionados: ${txtReg})</span><br>
+                        <span style="font-size:0.88rem; color:#cbd5e1;">Tramo más propenso: <strong>${item.ventana_min}</strong></span>
+                    </li>
+                `;
+            }).join('');
+
+            contenedor.innerHTML = `
+                <p>Según los datos proporcionados, las mayores probabilidades de que se te vaya la luz ocurren en las siguientes horas:</p>
+                <ul class="lista-horas-criticas">${itemsHtml}</ul>
+                <div class="alerta-rango">
+                    En general espera no tener luz entre el ${minProb}% – ${maxProb}% de ${cronologico[0].hora} a ${cronologico[2].hora}
+                </div>
+            `;
+        }
+
+        function actualizarPanelSupervivencia(sup) {
+            const panel = document.getElementById('panel-supervivencia');
+            if (!sup) {
+                panel.className = 'panel-supervivencia';
+                panel.innerHTML = `<h3>⏱️ Análisis de Supervivencia (Duración)</h3><p style="margin:0; font-size:0.88rem; color:#94a3b8;">Agrega cortes para ver estadísticas de duración.</p>`;
+                return;
+            }
+
+            if (sup.corte_activo) {
+                panel.className = 'panel-supervivencia activo';
+                panel.innerHTML = `
+                    <h3>⚠️ Corte en Curso — Tiempo Restante Estimado</h3>
+                    <p style="margin:0 0 10px 0; font-size:0.9rem; color:#fde68a;">
+                        Inició a las <strong>${sup.inicio_activo}</strong> (franja ${sup.franja_inicio}). Llevas <strong>${sup.transcurrido_h} h</strong> sin luz.
+                    </p>
+                    <div class="metricas-grid">
+                        <div class="metrica-box"><span class="metrica-val" style="color:#fbbf24;">~${sup.restante_mediana_h} h</span><span class="metrica-lbl">Falta (Mediana)</span></div>
+                        <div class="metrica-box"><span class="metrica-val" style="color:#f87171;">~${sup.restante_p75_h} h</span><span class="metrica-lbl">Escenario Largo (P75)</span></div>
+                        <div class="metrica-box"><span class="metrica-val" style="color:#4ade80;">${sup.hora_estimada_retorno}</span><span class="metrica-lbl">Retorno Probable</span></div>
+                    </div>
+                `;
+            } else {
+                panel.className = 'panel-supervivencia';
+                panel.innerHTML = `
+                    <h3>⏱️ Análisis de Supervivencia (Duración Histórica)</h3>
+                    <p style="margin:0 0 8px 0; font-size:0.86rem; color:#94a3b8;">Basado en <strong>${sup.total_completados} cortes</strong> completados:</p>
+                    <div class="metricas-grid">
+                        <div class="metrica-box"><span class="metrica-val">${sup.mediana_h} h</span><span class="metrica-lbl">Mediana (50%)</span></div>
+                        <div class="metrica-box"><span class="metrica-val">${sup.p75_h} h</span><span class="metrica-lbl">Percentil 75</span></div>
+                        <div class="metrica-box"><span class="metrica-val">${sup.media_h} h</span><span class="metrica-lbl">Promedio</span></div>
+                    </div>
+                `;
+            }
+        }
+
+        function renderizarCalendario() {
+            const anio = fechaVistaCal.getFullYear();
+            const mes = fechaVistaCal.getMonth();
+            const nombresMeses = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
+            document.getElementById('cal-titulo-mes').innerText = `${nombresMeses[mes]} ${anio}`;
+
+            const grid = document.getElementById('cal-dias-grid');
+            grid.innerHTML = '';
+
+            const primerDiaSemana = (new Date(anio, mes, 1).getDay() + 6) % 7;
+            const totalDiasMes = new Date(anio, mes + 1, 0).getDate();
+
+            for (let i = 0; i < primerDiaSemana; i++) grid.innerHTML += `<div class="cal-celda vacia"></div>`;
+
+            for (let dia = 1; dia <= totalDiasMes; dia++) {
+                const fechaClave = `${anio}-${String(mes + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
+                const infoDia = datosCalendario[fechaClave];
+                const esSeleccionado = diaSeleccionadoStr === fechaClave ? 'seleccionada' : '';
+
+                let contenidoHoras = `<span class="cal-sin-cortes">0h</span>`;
+                if (infoDia && infoDia.horas_sin_luz > 0) {
+                    const numMostrar = Number.isInteger(infoDia.horas_sin_luz) ? infoDia.horas_sin_luz : infoDia.horas_sin_luz.toFixed(1);
+                    contenidoHoras = `<div class="cal-horas-rojas">${numMostrar}<span class="cal-horas-sub">horas sin luz</span></div>`;
+                }
+
+                grid.innerHTML += `
+                    <div class="cal-celda ${esSeleccionado}" onclick="seleccionarDiaCalendario('${fechaClave}')">
+                        <span class="cal-num-dia">${dia}</span>
+                        ${contenidoHoras}
+                    </div>
+                `;
+            }
+        }
+
+        function seleccionarDiaCalendario(fechaClave) {
+            diaSeleccionadoStr = fechaClave;
+            renderizarCalendario();
+
+            const panel = document.getElementById('cal-detalle');
+            const infoDia = datosCalendario[fechaClave];
+
+            const formularioAgregarHtml = `
+                <div class="form-inline-dia">
+                    <h4>➕ Añadir corte en el ${fechaClave}</h4>
+                    <div class="fila-controles" style="margin-bottom: 0;">
+                        <div class="campo"><label for="cal-hora-inicio">Hora Inicio</label><input type="time" id="cal-hora-inicio"></div>
+                        <div class="campo"><label for="cal-hora-fin">Hora Fin (opcional)</label><input type="time" id="cal-hora-fin"></div>
+                        <div class="campo">
+                            <label for="cal-tipo">Tipo de falla</label>
+                            <select id="cal-tipo">
+                                <option value="total">Corte Total</option>
+                                <option value="fase_caida">Fase Caída</option>
+                            </select>
+                        </div>
+                        <button onclick="guardarCorteDesdeCalendario('${fechaClave}')">Añadir</button>
+                    </div>
+                </div>
+            `;
+
+            if (!infoDia || infoDia.cortes.length === 0) {
+                panel.innerHTML = `
+                    <h3>Detalle del ${fechaClave} — Total: 0 horas sin luz</h3>
+                    <p style="margin: 0; color: #94a3b8; font-size: 0.9rem;">No hay cortes registrados en esta fecha.</p>
+                    ${formularioAgregarHtml}
+                `;
+                return;
+            }
+
+            const filasCortes = infoDia.cortes.map((c, i) => `
+                <tr>
+                    <td>#${i + 1}</td>
+                    <td>${c.inicio}</td>
+                    <td>${c.fin}</td>
+                    <td><strong style="color:#ef4444;">${c.duracion_h} h</strong></td>
+                    <td>${c.tipo_falla}</td>
+                    <td><button class="btn-eliminar" onclick="eliminarCorte('${c.id}')">Eliminar</button></td>
+                </tr>
+            `).join('');
+
+            panel.innerHTML = `
+                <h3>Detalle del ${fechaClave} — Total: <span style="color:#ef4444;">${infoDia.horas_sin_luz} horas sin luz</span></h3>
+                <table>
+                    <thead><tr><th>#</th><th>Inicio</th><th>Fin</th><th>Duración en el día</th><th>Tipo</th><th>Acción</th></tr></thead>
+                    <tbody>${filasCortes}</tbody>
+                </table>
+                ${formularioAgregarHtml}
+            `;
+        }
+
+        function cambiarMes(delta) {
+            fechaVistaCal.setMonth(fechaVistaCal.getMonth() + delta);
+            renderizarCalendario();
+        }
+
+        function recalcularYRenderizarTodo() {
+            const data = ejecutarMotorLocal();
+            datosCalendario = data.calendario || {};
+
+            if (!data.proyeccion || data.proyeccion.length === 0) {
+                document.getElementById('estado-info').innerText = "Aún no hay cortes registrados en este dispositivo.";
+                document.getElementById('tabla-horas').innerHTML = '';
+                const canvas = document.getElementById('grafica-markov');
+                canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+                document.getElementById('texto-markov').innerText = "Esperando registros para calcular las horas críticas...";
+                actualizarPanelSupervivencia(null);
+            } else {
+                document.getElementById('estado-info').innerText = `Reloj dispositivo: ${data.hora_sistema} | Estado actual: ${data.estado_actual}`;
+                const tbody = document.getElementById('tabla-horas');
+                tbody.innerHTML = '';
+
+                data.proyeccion.forEach(fila => {
+                    const claseBadge = fila.registros_hora > 0 ? 'badge-reg activo' : 'badge-reg';
+                    const textoReg = fila.registros_hora === 1 ? '1 reg.' : `${fila.registros_hora} reg.`;
+                    tbody.innerHTML += `
+                        <tr>
+                            <td><strong>${fila.paso}</strong></td>
+                            <td>${fila.hora}</td>
+                            <td>${fila.franja}</td>
+                            <td><span class="${claseBadge}" title="Dado los datos proporcionados: ${fila.registros_hora} registros a esta hora">${textoReg}</span></td>
+                            <td>${fila.prob_sin_luz}%</td>
+                            <td style="width: 24%;"><div class="barra-fondo"><div class="barra-valor" style="width: ${Math.min(fila.prob_sin_luz, 100)}%"></div></div></td>
+                        </tr>
+                    `;
+                });
+
+                dibujarGraficaMarkov(data.proyeccion);
+                actualizarAnalisisMarkov(data.proyeccion);
+                actualizarPanelSupervivencia(data.supervivencia);
+            }
+
+            renderizarCalendario();
+            if (diaSeleccionadoStr) seleccionarDiaCalendario(diaSeleccionadoStr);
+        }
+
+        function agregarRegistroLocal(fechaBase, horaInicio, horaFin, tipo_falla) {
+            const inicio = `${fechaBase} ${horaInicio}`;
+            let fin = null;
+
+            if (horaFin) {
+                if (horaFin < horaInicio) {
+                    const fechaObj = new Date(`${fechaBase}T00:00:00`);
+                    fechaObj.setDate(fechaObj.getDate() + 1);
+                    fin = `${fechaObj.getFullYear()}-${String(fechaObj.getMonth() + 1).padStart(2, '0')}-${String(fechaObj.getDate()).padStart(2, '0')} ${horaFin}`;
+                } else {
+                    fin = `${fechaBase} ${horaFin}`;
+                }
+            }
+
+            const lista = leerRegistros();
+            lista.push({
+                id: generarId(),
+                inicio,
+                fin,
+                tipo_falla
+            });
+            guardarRegistros(lista);
+            recalcularYRenderizarTodo();
+        }
+
+        function guardarCorte() {
+            const fechaBase = document.getElementById('fecha').value;
+            const horaInicio = document.getElementById('hora-inicio').value;
+            const horaFin = document.getElementById('hora-fin').value;
+            const tipo_falla = document.getElementById('tipo').value;
+
+            if (!fechaBase || !horaInicio) return alert("Selecciona la fecha y la hora de inicio.");
+            agregarRegistroLocal(fechaBase, horaInicio, horaFin, tipo_falla);
+            document.getElementById('hora-inicio').value = '';
+            document.getElementById('hora-fin').value = '';
+        }
+
+        function guardarCorteDesdeCalendario(fechaClave) {
+            const horaInicio = document.getElementById('cal-hora-inicio').value;
+            const horaFin = document.getElementById('cal-hora-fin').value;
+            const tipo_falla = document.getElementById('cal-tipo').value;
+
+            if (!horaInicio) return alert("Indica la hora de inicio del corte.");
+            agregarRegistroLocal(fechaClave, horaInicio, horaFin, tipo_falla);
+        }
+
+        function eliminarCorte(corteId) {
+            if (!confirm("¿Eliminar este registro?")) return;
+            const lista = leerRegistros().filter(r => (r.id || r.uuid) !== corteId);
+            guardarRegistros(lista);
+            recalcularYRenderizarTodo();
+        }
+
+        inicializarFechasSistema();
+        recalcularYRenderizarTodo();
+    </script>
+</body>
+</html>
